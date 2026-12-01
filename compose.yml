@@ -25,7 +25,7 @@ services:
       retries: 5
 
   mailman-core:
-    build: mailman-core
+    image: ghcr.io/taradix/taralists-mailman-core:${IMAGE_TAG:-dev}
     depends_on:
       database:
         condition: service_healthy
@@ -55,7 +55,7 @@ services:
       retries: 5
 
   mailman-web:
-    build: mailman-web
+    image: ghcr.io/taradix/taralists-mailman-web:${IMAGE_TAG:-dev}
     depends_on:
       database:
         condition: service_healthy
@@ -88,7 +88,7 @@ services:
       retries: 5
 
   postfix:
-    build: postfix
+    image: ghcr.io/taradix/taralists-postfix:${IMAGE_TAG:-dev}
     depends_on:
       mailman-core:
         condition: service_healthy

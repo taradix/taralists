@@ -1,20 +1,13 @@
+# Development overrides on top of compose.test.yml: builds the images from
+# source. CI builds with it too.
 name: taralists-test
-include:
-  - path: ./taracert/compose.dev.yml
-services:
-  database:
-    depends_on: {}
 
+services:
   mailman-core:
-    depends_on:
-      database:
-        condition: service_started
+    build: mailman-core
 
   mailman-web:
-    environment:
-      DJANGO_ALLOWED_HOSTS: "*"
-      MAILMAN_HOST_IP: "*"
+    build: mailman-web
 
-networks:
-  taramail:
-    external: false
+  postfix:
+    build: postfix
