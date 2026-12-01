@@ -1,4 +1,6 @@
 FROM maxking/mailman-web:0.5
+# Links the ghcr package to the repository.
+LABEL org.opencontainers.image.source=https://github.com/taradix/taralists
 
 COPY mailman-provision.py /usr/local/bin/
 

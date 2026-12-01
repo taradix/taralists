@@ -1,12 +1,13 @@
 """Service fixtures."""
 
+import os
 import re
 import ssl
 from functools import partial
 from http.client import HTTPSConnection
 
 import pytest
-from pytest_xdocker.compose import ComposeServer, find_compose_files
+from pytest_xdocker.compose import ComposeServer
 
 
 @pytest.fixture(scope="session")
@@ -46,10 +47,15 @@ def env_file(env_vars, request):
 
 @pytest.fixture(scope="session")
 def compose_server(env_file, process, request):
+    """Compose server built from source, or for the prebuilt images tagged IMAGE_TAG."""
+    root = request.config.rootpath.parent
+    names = ["compose.yml", "compose.test.yml"]
+    if not os.environ.get("IMAGE_TAG"):
+        names.append("compose.dev.yml")
     return partial(
         ComposeServer,
         env_file=env_file,
-        compose_files=find_compose_files(request.config.rootdir),
+        compose_files=[root / name for name in names],
         process=process,
     )
 
