@@ -12,6 +12,7 @@ DEFAULT_FROM_EMAIL = 'mailman@' + SERVE_FROM_DOMAIN
 
 ALLOWED_HOSTS = [
     'taralists-mailman-web',
+    'taralists-nginx',
     SERVE_FROM_DOMAIN,
     *filter(None, os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')),
 ]
