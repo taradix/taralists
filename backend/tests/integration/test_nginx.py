@@ -22,10 +22,11 @@ def test_nginx_proxies_mailman_web(nginx_client):
     assert "text/html" in response.headers["content-type"]
 
 
-def test_nginx_status(nginx_client):
-    """The nginx service should expose its status to private networks."""
-    nginx_client.request("GET", "/nginx_status")
-    response = nginx_client.getresponse()
+def test_nginx_status(nginx_service):
+    """The nginx service should expose its status on the internal port."""
+    client = HTTPConnection(nginx_service.ip, 8080, timeout=5)
+    client.request("GET", "/nginx_status")
+    response = client.getresponse()
 
     assert response.status == 200
     assert b"Active connections" in response.read()
