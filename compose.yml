@@ -2,6 +2,16 @@ name: taralists
 include:
   - path: ./taracert/compose.yml
 services:
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.29.1
+    volumes:
+      - ./blackbox_exporter/config.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      default:
+        aliases:
+          - taralists-blackbox-exporter
+    restart: always
+
   database:
     image: postgres:19-alpine
     volumes:
@@ -126,6 +136,35 @@ services:
           - taralists-nginx
     restart: always
 
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:1.5.3
+    depends_on:
+      nginx:
+        condition: service_started
+    networks:
+      default:
+        aliases:
+          - taralists-nginx-exporter
+    command:
+      - '-nginx.scrape-uri=http://taralists-nginx:8080/nginx_status'
+    restart: always
+
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      default:
+        aliases:
+          - taralists-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+    restart: always
+
 networks:
   default:
     driver: bridge
@@ -145,6 +184,7 @@ volumes:
   mailman-core-data:
   mailman-web-data:
   mailman-database-data:
+  prometheus-data:
 
 secrets:
   dbpass:
