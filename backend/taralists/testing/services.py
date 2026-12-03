@@ -29,8 +29,6 @@ def env_vars():
         "MAILMAN_ADMIN_PASSWORD": "test",
         "TZ": "UTC",
         "CERT_SELF_SIGNED": "1",
-        "DJANGO_ALLOWED_HOSTS": "*",
-        "MAILMAN_HOST_IP": "*",
     }
 
 

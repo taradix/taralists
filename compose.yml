@@ -91,9 +91,6 @@ services:
       MAILMAN_ADMIN_EMAIL: ${MAILMAN_ADMIN_EMAIL}
       DJANGO_SUPERUSER_PASSWORD: ${MAILMAN_ADMIN_PASSWORD}
       TZ: ${TZ}
-      # Unset unless defined, as the tests do to reach mailman-web by its IP.
-      DJANGO_ALLOWED_HOSTS:
-      MAILMAN_HOST_IP:
     networks:
       default:
         aliases:
