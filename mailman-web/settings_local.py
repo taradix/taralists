@@ -16,3 +16,6 @@ ALLOWED_HOSTS = [
     SERVE_FROM_DOMAIN,
     *filter(None, os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')),
 ]
+
+# Core fetches templates from this URL; the default host "mailman-web" isn't in ALLOWED_HOSTS.
+POSTORIUS_TEMPLATE_BASE_URL = 'http://taralists-mailman-web:8000'
