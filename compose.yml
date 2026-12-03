@@ -1,4 +1,8 @@
-name: taralists
+# Safe anywhere: development and tests use this file alone, building the
+# images from source. Production adds its overrides with COMPOSE_FILE in
+# its .env.
+name: taralists-dev
+
 include:
   - path: ./taracert/compose.yml
 services:
@@ -36,6 +40,7 @@ services:
 
   mailman-core:
     image: ghcr.io/taradix/taralists-mailman-core:${IMAGE_TAG:-dev}
+    build: mailman-core
     depends_on:
       database:
         condition: service_healthy
@@ -66,6 +71,7 @@ services:
 
   mailman-web:
     image: ghcr.io/taradix/taralists-mailman-web:${IMAGE_TAG:-dev}
+    build: mailman-web
     depends_on:
       database:
         condition: service_healthy
@@ -99,6 +105,7 @@ services:
 
   postfix:
     image: ghcr.io/taradix/taralists-postfix:${IMAGE_TAG:-dev}
+    build: postfix
     depends_on:
       mailman-core:
         condition: service_healthy
@@ -131,7 +138,6 @@ services:
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
     networks:
       default:
-        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
         aliases:
           - taralists-nginx
     restart: always
@@ -168,15 +174,7 @@ services:
 networks:
   default:
     driver: bridge
-    driver_opts:
-      com.docker.network.bridge.name: br-taralists
-    ipam:
-      driver: default
-      config:
-        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
   taramail:
-    external: true
-    name: taramail_default
 
 volumes:
   certbot-certs:

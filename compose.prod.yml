@@ -1,0 +1,24 @@
+# Production overrides of compose.yml: the project, its fixed network and
+# taramail's network. The server's .env enables them for every docker compose
+# command, make deploy included:
+#
+#   COMPOSE_FILE=compose.yml:compose.prod.yml
+name: taralists
+
+services:
+  nginx:
+    networks:
+      default:
+        ipv4_address: ${IPV4_NETWORK:-172.22.1}.240
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.name: br-taralists
+    ipam:
+      driver: default
+      config:
+        - subnet: ${IPV4_NETWORK:-172.22.1}.0/24
+  taramail:
+    external: true
+    name: taramail_default

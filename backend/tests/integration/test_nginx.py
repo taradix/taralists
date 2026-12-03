@@ -13,9 +13,9 @@ def test_nginx_redirects_http_to_https(nginx_service):
     assert response.headers["location"] == f"https://{nginx_service.ip}/hyperkitty/"
 
 
-def test_nginx_proxies_mailman_web(nginx_client):
+def test_nginx_proxies_mailman_web(nginx_client, env_vars):
     """The nginx service should proxy HyperKitty from mailman-web."""
-    nginx_client.request("GET", "/hyperkitty/")
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
 
     assert response.status == 200
