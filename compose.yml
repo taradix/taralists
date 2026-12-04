@@ -132,7 +132,6 @@ services:
       mailman-web:
         condition: service_healthy
     volumes:
-      - certbot-www:/web:ro
       - certbot-certs:/etc/letsencrypt:ro
       - mailman-web-data:/opt/mailman-web-data:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
@@ -178,7 +177,6 @@ networks:
 
 volumes:
   certbot-certs:
-  certbot-www:
   mailman-core-data:
   mailman-web-data:
   mailman-database-data:
