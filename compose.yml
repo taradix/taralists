@@ -135,6 +135,9 @@ services:
       - certbot-certs:/etc/letsencrypt:ro
       - mailman-web-data:/opt/mailman-web-data:ro
       - ./nginx/conf.d/:/etc/nginx/conf.d/:ro
+      - ./nginx/docker-entrypoint.d/40-trusted-proxies.sh:/docker-entrypoint.d/40-trusted-proxies.sh:ro
+    environment:
+      NGINX_TRUSTED_PROXIES: ${NGINX_TRUSTED_PROXIES:-}
     networks:
       default:
         aliases:

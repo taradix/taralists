@@ -1,5 +1,7 @@
 """Integration tests for the nginx service."""
 
+import socket
+import ssl
 from http.client import HTTPConnection
 
 
@@ -20,6 +22,16 @@ def test_nginx_proxies_mailman_web(nginx_client, env_vars):
 
     assert response.status == 200
     assert "text/html" in response.headers["content-type"]
+
+
+def test_nginx_proxy_protocol(nginx_service, env_vars):
+    """The nginx service should serve HTTPS behind a PROXY protocol header on port 8443."""
+    context = ssl._create_unverified_context()  # noqa: S323
+    with socket.create_connection((nginx_service.ip, 8443), timeout=5) as sock:
+        sock.sendall(b"PROXY TCP4 203.0.113.7 192.0.2.1 50000 8443\r\n")
+        with context.wrap_socket(sock) as tls:
+            tls.sendall(f"GET /hyperkitty/ HTTP/1.1\r\nHost: {env_vars['SERVER_HOSTNAME']}\r\nConnection: close\r\n\r\n".encode())
+            assert tls.recv(1024).startswith(b"HTTP/1.1 200")
 
 
 def test_nginx_status(nginx_service):
