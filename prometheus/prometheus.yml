@@ -38,6 +38,10 @@ scrape_configs:
       - target_label: __address__
         replacement: taralists-blackbox-exporter:9115
 
+  - job_name: 'database'
+    static_configs:
+      - targets: ['taralists-database-exporter:9187']
+
   - job_name: 'nginx'
     static_configs:
       - targets: ['taralists-nginx-exporter:9113']
