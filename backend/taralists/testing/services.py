@@ -69,6 +69,14 @@ def database_service(compose_server):
 
 
 @pytest.fixture(scope="session")
+def database_exporter_service(compose_server):
+    """Database-exporter service fixture."""
+    server = compose_server("Listening on")
+    with server.run("database-exporter") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
 def mailman_core_service(compose_server):
     """Mailman-core service fixture."""
     server = compose_server("Directory /opt/mailman/var")

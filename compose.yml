@@ -38,6 +38,23 @@ services:
       timeout: 5s
       retries: 5
 
+  database-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
+    depends_on:
+      database:
+        condition: service_healthy
+    secrets:
+      - dbpass
+    environment:
+      DATA_SOURCE_URI: taralists-database:5432/${DBNAME}?sslmode=disable
+      DATA_SOURCE_USER: ${DBUSER}
+      DATA_SOURCE_PASS_FILE: /run/secrets/dbpass
+    networks:
+      default:
+        aliases:
+          - taralists-database-exporter
+    restart: always
+
   mailman-core:
     image: ghcr.io/taradix/taralists-mailman-core:${IMAGE_TAG:-dev}
     build: mailman-core
