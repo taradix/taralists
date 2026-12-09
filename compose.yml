@@ -78,13 +78,13 @@ services:
         aliases:
           - taralists-mailman-core
     restart: always
-    stop_grace_period: 30s
     healthcheck:
       test: [ "CMD", "python3", "-c", "import socket; socket.create_connection((socket.gethostbyname(socket.gethostname()),8001),5).close()" ]
       start_period: 30s
       interval: 10s
       timeout: 5s
       retries: 5
+    stop_grace_period: 30s
 
   mailman-web:
     image: ghcr.io/taradix/taralists-mailman-web:${IMAGE_TAG:-dev}
@@ -114,32 +114,11 @@ services:
           - taralists-mailman-web
     restart: always
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://taralists-mailman-web:8000/hyperkitty/')"]
+      test: [ "CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://taralists-mailman-web:8000/hyperkitty/')" ]
       start_period: 60s
       interval: 10s
       timeout: 5s
       retries: 5
-
-  postfix:
-    image: ghcr.io/taradix/taralists-postfix:${IMAGE_TAG:-dev}
-    build: postfix
-    depends_on:
-      mailman-core:
-        condition: service_healthy
-    volumes:
-      - mailman-core-data:/opt/mailman/:ro
-    environment:
-      SERVER_HOSTNAME: ${SERVER_HOSTNAME}
-      RELAYHOST: ${RELAYHOST:-taramail-postfix}
-      RELAYHOST_PORT: ${RELAYHOST_PORT:-25}
-    networks:
-      default:
-        aliases:
-          - taralists-postfix
-      taramail:
-        aliases:
-          - taralists-postfix
-    restart: always
 
   nginx:
     image: nginx:1.31.10-alpine
@@ -174,6 +153,26 @@ services:
       - '-nginx.scrape-uri=http://taralists-nginx:8080/nginx_status'
     restart: always
 
+  postfix:
+    image: ghcr.io/taradix/taralists-postfix:${IMAGE_TAG:-dev}
+    build: postfix
+    depends_on:
+      mailman-core:
+        condition: service_healthy
+    volumes:
+      - mailman-core-data:/opt/mailman/:ro
+    environment:
+      SERVER_HOSTNAME: ${SERVER_HOSTNAME}
+      RELAYHOST: ${RELAYHOST:-taramail-postfix}
+      RELAYHOST_PORT: ${RELAYHOST_PORT:-25}
+    networks:
+      default:
+        aliases:
+          - taralists-postfix
+      taramail:
+        aliases:
+          - taralists-postfix
+    restart: always
 
   prometheus:
     image: prom/prometheus:v3.16.0
