@@ -1,15 +1,29 @@
 TaraLists
 =========
 
-.. image:: https://github.com/taradix/taralists/workflows/test/badge.svg
-       :target: https://github.com/taradix/taralists/actions
-.. image:: https://github.com/taradix/taralists/workflows/deploy/badge.svg
-       :target: https://mail.taram.ca
+.. image:: https://github.com/taradix/taralists/actions/workflows/test.yml/badge.svg
+   :target: https://github.com/taradix/taralists/actions/workflows/test.yml
+   :alt: Test
 
-Liste de diffusion à Taram.
+Mailing lists.
 
 Setup
 -----
+
+Copy ``.env.example`` to ``.env`` and fill in the values:
+
+.. code-block:: text
+
+    cp .env.example .env
+
+Issue the first certificate, as described in `taracert
+<https://github.com/taradix/taracert#first-certificate>`_.
+
+Deploy:
+
+.. code-block:: text
+
+    make deploy
 
 Configure taramail to relay mail for the lists domain to the taralists
 postfix service:
