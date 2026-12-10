@@ -21,9 +21,9 @@ def test_mailman_core_lmtp(mailman_core_service):
     assert "220" in banner
 
 
-def test_mailman_core_rest_api(mailman_core_service):
+def test_mailman_core_rest_api(mailman_core_service, env_vars):
     """Mailman-core REST API should respond with version info on port 8001."""
-    creds = b64encode(b"restadmin:restpass").decode()
+    creds = b64encode(f"restadmin:{env_vars['MAILMAN_REST_PASSWORD']}".encode()).decode()
 
     def get_api():
         req = urllib.request.Request(
