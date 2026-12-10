@@ -1,11 +1,17 @@
-# Production overrides of compose.yml: the project, its fixed network and
-# taramail's network. The server's .env enables them for every docker compose
-# command, make deploy included:
+# Production overrides of compose.yml: the project, its fixed network, sign-in
+# through taramid and taramail's network. The server's .env enables them for
+# every docker compose command, make deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.prod.yml
 name: taralists
 
 services:
+  mailman-web:
+    environment:
+      OIDC_NAME: Taram
+      OIDC_SERVER_URL: https://id.taram.ca/auth/realms/taram
+      OIDC_CLIENT_ID: lists
+      OIDC_CLIENT_SECRET: ${LISTS_CLIENT_SECRET}
   nginx:
     networks:
       default:
