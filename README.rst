@@ -5,7 +5,7 @@ TaraLists
    :target: https://github.com/taradix/taralists/actions/workflows/test.yml
    :alt: Test
 
-Mailing lists.
+Mailing lists with web archives and subscription management.
 
 Setup
 -----
