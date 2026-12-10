@@ -3,6 +3,7 @@ FROM maxking/mailman-web:0.5
 LABEL org.opencontainers.image.source=https://github.com/taradix/taralists
 
 COPY mailman-provision.py /usr/local/bin/
+COPY urls_local.py /opt/mailman-web/
 
 RUN sed -i \
         -e 's|psql -P pager=off $DATABASE_URL -c .\\l.|pg_isready -d $DATABASE_URL|' \

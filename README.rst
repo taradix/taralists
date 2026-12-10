@@ -51,5 +51,8 @@ Register this redirect URI with the client:
 
     https://<SERVER_HOSTNAME>/accounts/oidc/oidc/login/callback/
 
+Sign-in links then go straight to the provider. Local accounts, such as the
+admin, still sign in at ``https://<SERVER_HOSTNAME>/accounts/login/``.
+
 Sign-ins link to existing accounts by email, so the provider must verify
 email addresses.
