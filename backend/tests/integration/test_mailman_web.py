@@ -145,3 +145,32 @@ def test_mailman_web_admin_email_verified(mailman_web_service, env_vars):
         f"print(EmailAddress.objects.get(email='{env_vars['MAILMAN_ADMIN_EMAIL']}').verified)",
     )
     assert output.strip() == "True"
+
+
+def test_mailman_web_oidc_frontchannel_logout(mailman_web_service, env_vars):
+    """The provider's logout page should sign out of the lists from a frame."""
+    output = _django_shell(
+        mailman_web_service,
+        "from django.contrib.auth import get_user_model; from django.test import Client; "
+        "client = Client(HTTP_HOST='taralists-mailman-web'); "
+        f"client.force_login(get_user_model().objects.get(username='{env_vars['MAILMAN_ADMIN_USER']}')); "
+        "response = client.get('/accounts/sso/logout/?iss=x&sid=y'); "
+        "print(response.status_code, response.has_header('X-Frame-Options'), '_auth_user_id' in client.session)",
+        **_OIDC_ENV,
+    )
+    assert output.strip() == "200 False False"
+
+
+def test_mailman_web_oidc_logout_redirect(mailman_web_service, env_vars):
+    """With OIDC_LOGOUT_URL, signing out of the lists should continue to the provider's logout."""
+    output = _django_shell(
+        mailman_web_service,
+        "from django.contrib.auth import get_user_model; from django.test import Client; "
+        "client = Client(HTTP_HOST='taralists-mailman-web'); "
+        f"client.force_login(get_user_model().objects.get(username='{env_vars['MAILMAN_ADMIN_USER']}')); "
+        "response = client.post('/accounts/logout/'); "
+        "print(response.status_code, response['Location'])",
+        OIDC_LOGOUT_URL="https://id.test.local/logout",
+        **_OIDC_ENV,
+    )
+    assert output.strip() == "302 https://id.test.local/logout"

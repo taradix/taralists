@@ -44,12 +44,21 @@ compose override like ``compose.prod.yml``:
   ``https://id.example.com/realms/example``. Leave unset to disable.
 - ``OIDC_CLIENT_ID`` and ``OIDC_CLIENT_SECRET``: a confidential client.
 - ``OIDC_NAME``: the button label, ``OpenID Connect`` by default.
+- ``OIDC_LOGOUT_URL``: optional, the provider's logout URL, where signing out
+  of the lists also signs out of the provider.
 
 Register this redirect URI with the client:
 
 .. code-block:: text
 
     https://<SERVER_HOSTNAME>/accounts/oidc/oidc/login/callback/
+
+For signing out of the provider to also sign out of the lists, register this
+front-channel logout URL with the client:
+
+.. code-block:: text
+
+    https://<SERVER_HOSTNAME>/accounts/sso/logout/
 
 Sign-in links then go straight to the provider. Local accounts, such as the
 admin, still sign in at ``https://<SERVER_HOSTNAME>/accounts/login/``.

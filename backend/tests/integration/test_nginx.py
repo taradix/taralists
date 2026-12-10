@@ -24,6 +24,18 @@ def test_nginx_proxies_mailman_web(nginx_client, env_vars):
     assert "text/html" in response.headers["content-type"]
 
 
+def test_nginx_frame_options(nginx_client, env_vars):
+    """Only the front-channel logout URL should be framed by other origins."""
+    def frame_options(path):
+        nginx_client.request("GET", path, headers={"Host": env_vars["SERVER_HOSTNAME"]})
+        response = nginx_client.getresponse()
+        response.read()
+        return response.headers.get_all("X-Frame-Options") or []
+
+    assert "SAMEORIGIN" in frame_options("/hyperkitty/")
+    assert "SAMEORIGIN" not in frame_options("/accounts/sso/logout/")
+
+
 def test_nginx_proxy_protocol(nginx_service, env_vars):
     """The nginx service should serve HTTPS behind a PROXY protocol header on port 8443."""
     context = ssl._create_unverified_context()  # noqa: S323

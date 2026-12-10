@@ -12,6 +12,7 @@ services:
       OIDC_SERVER_URL: https://id.taram.ca/auth/realms/taram
       OIDC_CLIENT_ID: lists
       OIDC_CLIENT_SECRET: ${LISTS_CLIENT_SECRET}
+      OIDC_LOGOUT_URL: https://id.taram.ca/auth/realms/taram/protocol/openid-connect/logout?client_id=lists&post_logout_redirect_uri=https%3A%2F%2F${SERVER_HOSTNAME}%2F
   nginx:
     networks:
       default:

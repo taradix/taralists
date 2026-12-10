@@ -28,6 +28,9 @@ if os.environ.get('OIDC_SERVER_URL'):
     ROOT_URLCONF = 'urls_local'
     LOGIN_URL = 'sso_login'
     SOCIALACCOUNT_LOGIN_ON_GET = True
+    # Signing out of the lists also signs out of the provider, when it has a logout URL.
+    if os.environ.get('OIDC_LOGOUT_URL'):
+        ACCOUNT_LOGOUT_REDIRECT_URL = os.environ['OIDC_LOGOUT_URL']
 
 SERVE_FROM_DOMAIN = os.environ.get('SERVE_FROM_DOMAIN', 'localhost')
 
