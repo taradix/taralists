@@ -24,6 +24,10 @@ if os.environ.get('OIDC_SERVER_URL'):
     # Links sign-ins to existing accounts by email: the provider must verify emails.
     SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
     SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+    # Sign-in links go straight to the provider; local accounts sign in at /accounts/login/.
+    ROOT_URLCONF = 'urls_local'
+    LOGIN_URL = 'sso_login'
+    SOCIALACCOUNT_LOGIN_ON_GET = True
 
 SERVE_FROM_DOMAIN = os.environ.get('SERVE_FROM_DOMAIN', 'localhost')
 

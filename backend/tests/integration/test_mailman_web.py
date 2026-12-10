@@ -99,22 +99,42 @@ _PROVIDERS = (
 )
 
 
+_OIDC_ENV = {
+    "OIDC_NAME": "Test",
+    "OIDC_SERVER_URL": "https://id.test.local/realms/test",
+    "OIDC_CLIENT_ID": "lists",
+    "OIDC_CLIENT_SECRET": "test",
+}
+
+_LOGIN_URL = "from django.conf import settings; from django.urls import reverse; print(reverse(settings.LOGIN_URL))"
+
+
 def test_mailman_web_oidc_disabled(mailman_web_service):
     """Without OIDC_SERVER_URL, sign-in should offer no OpenID Connect provider."""
     assert _django_shell(mailman_web_service, _PROVIDERS).strip() == "[]"
 
 
+def test_mailman_web_oidc_disabled_login_url(mailman_web_service):
+    """Without OIDC_SERVER_URL, sign-in links should lead to the local login form."""
+    assert _django_shell(mailman_web_service, _LOGIN_URL).strip() == "/accounts/login/"
+
+
 def test_mailman_web_oidc_enabled(mailman_web_service):
     """With OIDC_SERVER_URL, sign-in should offer the named OpenID Connect provider."""
+    assert _django_shell(mailman_web_service, _PROVIDERS, **_OIDC_ENV).strip() == "['Test']"
+
+
+def test_mailman_web_oidc_enabled_login_url(mailman_web_service):
+    """With OIDC_SERVER_URL, sign-in links should lead to the provider, keeping next."""
     output = _django_shell(
         mailman_web_service,
-        _PROVIDERS,
-        OIDC_NAME="Test",
-        OIDC_SERVER_URL="https://id.test.local/realms/test",
-        OIDC_CLIENT_ID="lists",
-        OIDC_CLIENT_SECRET="test",
+        _LOGIN_URL + "; "
+        "from django.test import Client; "
+        "response = Client(HTTP_HOST='taralists-mailman-web').get('/accounts/sso/?next=/postorius/lists/'); "
+        "print(response.status_code, response['Location'])",
+        **_OIDC_ENV,
     )
-    assert output.strip() == "['Test']"
+    assert output.splitlines() == ["/accounts/sso/", "302 /accounts/oidc/oidc/login/?next=/postorius/lists/"]
 
 
 def test_mailman_web_admin_email_verified(mailman_web_service, env_vars):
