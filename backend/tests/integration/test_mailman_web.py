@@ -83,3 +83,45 @@ def test_mailman_web_archive(mailman_core_service, mailman_web_service, env_vars
     )
     assert status == 200
     assert "url" in json.loads(content)
+
+
+def _django_shell(mailman_web_service, code, **env):
+    """Run Python in mailman-web's Django shell, with extra environment variables."""
+    command = docker.exec_(mailman_web_service.name)
+    for name, value in env.items():
+        command = command.with_env(name, value)
+    return command.with_command("python3", "/opt/mailman-web/manage.py", "shell", "-c", code).execute()
+
+
+_PROVIDERS = (
+    "from allauth.socialaccount.adapter import get_adapter; "
+    "print([p.name for p in get_adapter().list_providers(None)])"
+)
+
+
+def test_mailman_web_oidc_disabled(mailman_web_service):
+    """Without OIDC_SERVER_URL, sign-in should offer no OpenID Connect provider."""
+    assert _django_shell(mailman_web_service, _PROVIDERS).strip() == "[]"
+
+
+def test_mailman_web_oidc_enabled(mailman_web_service):
+    """With OIDC_SERVER_URL, sign-in should offer the named OpenID Connect provider."""
+    output = _django_shell(
+        mailman_web_service,
+        _PROVIDERS,
+        OIDC_NAME="Test",
+        OIDC_SERVER_URL="https://id.test.local/realms/test",
+        OIDC_CLIENT_ID="lists",
+        OIDC_CLIENT_SECRET="test",
+    )
+    assert output.strip() == "['Test']"
+
+
+def test_mailman_web_admin_email_verified(mailman_web_service, env_vars):
+    """The admin's email should be verified, so signing in by email keeps its password."""
+    output = _django_shell(
+        mailman_web_service,
+        "from allauth.account.models import EmailAddress; "
+        f"print(EmailAddress.objects.get(email='{env_vars['MAILMAN_ADMIN_EMAIL']}').verified)",
+    )
+    assert output.strip() == "True"

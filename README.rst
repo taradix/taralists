@@ -32,3 +32,24 @@ postfix service:
 
     taramail post_domain --relay-all-recipients lists.taram.ca
     taramail post_transport lists.taram.ca '[taralists-postfix]:25'
+
+OpenID Connect sign-in
+----------------------
+
+Optionally, users can sign in through an OpenID Connect provider, such as
+Keycloak, alongside local accounts. Give mailman-web these variables, in a
+compose override like ``compose.prod.yml``:
+
+- ``OIDC_SERVER_URL``: the issuer, e.g.
+  ``https://id.example.com/realms/example``. Leave unset to disable.
+- ``OIDC_CLIENT_ID`` and ``OIDC_CLIENT_SECRET``: a confidential client.
+- ``OIDC_NAME``: the button label, ``OpenID Connect`` by default.
+
+Register this redirect URI with the client:
+
+.. code-block:: text
+
+    https://<SERVER_HOSTNAME>/accounts/oidc/oidc/login/callback/
+
+Sign-ins link to existing accounts by email, so the provider must verify
+email addresses.

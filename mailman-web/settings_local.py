@@ -6,6 +6,25 @@ LANGUAGE_CODE = 'fr-ca'
 
 MAILMAN_WEB_SOCIAL_AUTH = []
 
+# OpenID Connect sign-in, only for installations that provide a provider.
+if os.environ.get('OIDC_SERVER_URL'):
+    MAILMAN_WEB_SOCIAL_AUTH = ['allauth.socialaccount.providers.openid_connect']
+    SOCIALACCOUNT_PROVIDERS = {
+        'openid_connect': {
+            'OAUTH_PKCE_ENABLED': True,
+            'APPS': [{
+                'provider_id': 'oidc',
+                'name': os.environ.get('OIDC_NAME', 'OpenID Connect'),
+                'client_id': os.environ['OIDC_CLIENT_ID'],
+                'secret': os.environ['OIDC_CLIENT_SECRET'],
+                'settings': {'server_url': os.environ['OIDC_SERVER_URL']},
+            }],
+        },
+    }
+    # Links sign-ins to existing accounts by email: the provider must verify emails.
+    SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+    SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+
 SERVE_FROM_DOMAIN = os.environ.get('SERVE_FROM_DOMAIN', 'localhost')
 
 DEFAULT_FROM_EMAIL = 'mailman@' + SERVE_FROM_DOMAIN
