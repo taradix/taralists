@@ -9,7 +9,7 @@ if not domain:
 client = Client(
     os.environ.get('MAILMAN_REST_API_URL', 'http://mailman-core:8001/3.1/'),
     os.environ.get('MAILMAN_REST_USER', 'restadmin'),
-    os.environ.get('MAILMAN_REST_PASSWORD', 'restpass'),
+    os.environ['MAILMAN_REST_PASSWORD'],
 )
 
 if domain not in [d.mail_host for d in client.domains]:
