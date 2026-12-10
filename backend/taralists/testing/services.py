@@ -27,6 +27,7 @@ def env_vars():
         "MAILMAN_ADMIN_USER": "admin",
         "MAILMAN_ADMIN_EMAIL": f"admin@{server_hostname}",
         "MAILMAN_ADMIN_PASSWORD": "test",
+        "MAILMAN_REST_PASSWORD": "test",
         "TZ": "UTC",
         "CERT_SELF_SIGNED": "1",
     }
