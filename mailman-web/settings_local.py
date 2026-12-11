@@ -1,5 +1,10 @@
 import os
 
+from settings import TEMPLATES
+
+# settings imports this file last, so its TEMPLATES are already defined.
+TEMPLATES[0]['DIRS'] = ['/opt/mailman-web/templates']
+
 DEBUG = False
 
 LANGUAGE_CODE = 'fr-ca'

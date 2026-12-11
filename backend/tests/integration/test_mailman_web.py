@@ -137,6 +137,18 @@ def test_mailman_web_oidc_enabled_login_url(mailman_web_service):
     assert output.splitlines() == ["/accounts/sso/", "302 /accounts/oidc/oidc/login/?next=/postorius/lists/"]
 
 
+def test_mailman_web_oidc_enabled_login_button(mailman_web_service):
+    """With OIDC_SERVER_URL, the local login form should label the provider's button, without its missing image."""
+    output = _django_shell(
+        mailman_web_service,
+        "from django.test import Client; "
+        "print(Client(HTTP_HOST='taralists-mailman-web').get('/accounts/login/').content.decode())",
+        **_OIDC_ENV,
+    )
+    assert "Connexion via Test" in output
+    assert "img/login/oidc.png" not in output
+
+
 def test_mailman_web_admin_email_verified(mailman_web_service, env_vars):
     """The admin's email should be verified, so signing in by email keeps its password."""
     output = _django_shell(
