@@ -54,3 +54,33 @@ def test_nginx_status(nginx_service):
 
     assert response.status == 200
     assert b"Active connections" in response.read()
+
+
+def test_nginx_sets_hsts_with_preload(nginx_client, env_vars):
+    """The nginx service should send a preload-eligible HSTS header."""
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert (
+        response.headers["strict-transport-security"]
+        == "max-age=31536000; includeSubDomains; preload"
+    )
+
+
+def test_nginx_sets_csp_subset(nginx_client, env_vars):
+    """The nginx service should send the non-breaking CSP subset."""
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
+
+
+def test_nginx_omits_deprecated_xss_protection(nginx_client, env_vars):
+    """The nginx service should not send the deprecated X-XSS-Protection header."""
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    response = nginx_client.getresponse()
+    response.read()
+
+    assert response.headers["x-xss-protection"] is None
