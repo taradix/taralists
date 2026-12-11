@@ -1,0 +1,30 @@
+{% comment %}
+django-mailman3's list, whose buttons said only the provider's name, with an
+image of it that only well-known providers have: "Sign In Via <provider>".
+{% endcomment %}
+{% load i18n %}
+{% load socialaccount %}
+{% load static %}
+
+{% get_providers as socialaccount_providers %}
+
+{% for provider in socialaccount_providers %}
+{% if provider.id == "openid" %}
+{% for brand in provider.get_brands %}
+<li class="list-inline-item">
+  <a title="{{brand.name}}"
+     class="socialaccount_provider {{provider.id}} {{brand.id}} btn btn-outline-secondary"
+     href="{% provider_login_url provider openid=brand.openid_url process=process %}">
+    <img alt="" src="{% static 'django-mailman3/img/login/' %}{{ brand.id }}.png" />
+    {{brand.name}}
+  </a>
+</li>
+{% endfor %}
+{% endif %}
+<li class="list-inline-item">
+  <a title="{{provider.name}}" class="socialaccount_provider {{provider.id}} btn btn-outline-secondary"
+     href="{% provider_login_url provider process=process scope=scope auth_params=auth_params %}">
+    {% blocktrans with provider.name as provider %}Sign In Via {{ provider }}{% endblocktrans %}
+  </a>
+</li>
+{% endfor %}
