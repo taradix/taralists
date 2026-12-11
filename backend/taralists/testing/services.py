@@ -30,6 +30,7 @@ def env_vars():
         "MAILMAN_REST_PASSWORD": "test",
         "TZ": "UTC",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
     }
 
 
