@@ -30,6 +30,7 @@ def env_vars():
         "MAILMAN_REST_PASSWORD": "test",
         "TZ": "UTC",
         "CERT_SELF_SIGNED": "1",
+        "CERT_RELOAD_INTERVAL": "1",
     }
 
 
@@ -98,6 +99,14 @@ def postfix_service(compose_server):
     """Postfix service fixture."""
     server = compose_server("starting the Postfix mail system")
     with server.run("postfix") as service:
+        yield service
+
+
+@pytest.fixture(scope="session")
+def certbot_service(compose_server):
+    """Certbot service fixture, with a self-signed dev cert."""
+    server = compose_server("Ready")
+    with server.run("certbot") as service:
         yield service
 
 
