@@ -73,7 +73,7 @@ services:
       MAILMAN_REST_PASSWORD: ${MAILMAN_REST_PASSWORD}
       MTA: postfix
       SERVER_HOSTNAME: ${SERVER_HOSTNAME}
-      TZ: ${TZ}
+      TZ: ${TZ:-UTC}
     networks:
       default:
         aliases:
@@ -109,7 +109,7 @@ services:
       MAILMAN_ADMIN_EMAIL: ${MAILMAN_ADMIN_EMAIL}
       MAILMAN_REST_PASSWORD: ${MAILMAN_REST_PASSWORD}
       DJANGO_SUPERUSER_PASSWORD: ${MAILMAN_ADMIN_PASSWORD}
-      TZ: ${TZ}
+      TZ: ${TZ:-UTC}
     networks:
       default:
         aliases:
