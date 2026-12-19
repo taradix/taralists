@@ -1,0 +1,30 @@
+# Mailman core's lists, queue and templates. Its logs are left out, and
+# mailman-web-data too: its static files and search index can be rebuilt.
+source_directories:
+  - /backup/mailman-core
+
+exclude_patterns:
+  - /backup/mailman-core/var/logs
+
+repositories:
+  - path: /repository
+    label: volume
+
+# As the Postgres server's superuser, so restore can recreate the objects of
+# every owner.
+postgresql_databases:
+  - name: ${DBNAME}
+    hostname: taralists-database
+    username: ${DBUSER}
+    password: ${DBPASS}
+
+archive_name_format: "{now:%Y-%m-%dT%H:%M:%S.%f}"
+keep_daily: 7
+keep_weekly: 4
+keep_monthly: 6
+
+checks:
+  - name: repository
+    frequency: 1 month
+  - name: archives
+    frequency: 1 month

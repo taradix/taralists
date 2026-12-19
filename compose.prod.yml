@@ -1,11 +1,25 @@
 # Production overrides of compose.yml: the project, its fixed network, sign-in
-# through taramid and taramail's network. The server's .env enables them for
-# every docker compose command, make deploy included:
+# through taramid, taramail's network and borgmatic's tararchive repositories.
+# The server's .env enables them for every docker compose command, make
+# deploy included:
 #
 #   COMPOSE_FILE=compose.yml:compose.prod.yml
 name: taralists
 
 services:
+  borgmatic:
+    extends: borgmatic-init
+
+  borgmatic-init:
+    volumes:
+      - ./borgmatic/local.yaml:/etc/borgmatic.d/local.yaml:ro
+      - ./borgmatic/offsite.yaml:/etc/borgmatic.d/offsite.yaml:ro
+      - /srv/tararchive/borgmatic/ssh:/root/.ssh:ro
+    environment:
+      BORG_PASSPHRASE: ${BORG_PASSPHRASE:?}
+      BORGMATIC_REPOSITORY_LOCAL: ${BORGMATIC_REPOSITORY_LOCAL:?}
+      BORGMATIC_REPOSITORY_OFFSITE: ${BORGMATIC_REPOSITORY_OFFSITE:?}
+
   mailman-web:
     environment:
       OIDC_NAME: Taram

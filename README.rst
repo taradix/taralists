@@ -33,6 +33,31 @@ postfix service:
     taramail post_domain --relay-all-recipients lists.taram.ca
     taramail post_transport lists.taram.ca '[taralists-postfix]:25'
 
+Backups
+-------
+
+`Borgmatic <https://torsion.org/borgmatic/>`_ backs up the mailman database
+and mailman-core's data, without its logs.
+
+It backs up before every upgrade, before mailman migrates its database, and
+every night at ``BORGMATIC_HOUR`` (01:00 by default) in ``TZ``, to the
+``borgmatic-repository`` volume and, in production, to two other hosts. It
+keeps archives for 7 days, 4 weeks and 6 months. They're encrypted with
+``BORG_PASSPHRASE``, so keep a copy of it, and of ``.env``, somewhere safe.
+
+To restore, stop mailman, restore the database and mailman-core's data, then
+start mailman again:
+
+.. code-block:: text
+
+    docker compose stop postfix mailman-web mailman-core
+    docker compose exec borgmatic borgmatic restore --archive latest
+    docker compose run --rm --no-deps \
+        --volume mailman-core-data:/backup/mailman-core \
+        --entrypoint borgmatic borgmatic \
+        extract --archive latest --path backup/mailman-core --destination /
+    docker compose start mailman-core mailman-web postfix
+
 OpenID Connect sign-in
 ----------------------
 
