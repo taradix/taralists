@@ -8,6 +8,7 @@ from http.client import HTTPSConnection
 
 import pytest
 from pytest_xdocker.compose import ComposeServer, PullPolicy
+from pytest_xdocker.docker import docker
 
 
 @pytest.fixture(scope="session")
@@ -18,6 +19,7 @@ def env_vars():
     """
     server_hostname = "test.local"
     return {
+        "BORG_PASSPHRASE": "test",
         "DBNAME": "test",
         "DBUSER": "test",
         "DBPASS": "test",
@@ -60,6 +62,16 @@ def compose_server(env_file, process, request):
         pull=PullPolicy.MISSING if image_tag else None,
         process=process,
     )
+
+
+@pytest.fixture(scope="session")
+def borgmatic_service(compose_server, database_service, mailman_core_service):
+    """Borgmatic service fixture, backing up to the borgmatic-repository volume."""
+    server = compose_server("crond: crond")
+    with server.run("borgmatic") as service:
+        # Like its cron command, since nothing here starts borgmatic-init.
+        docker.exec_(service.name).with_command("borgmatic", "repo-create", "--encryption", "repokey-blake2").execute()
+        yield service
 
 
 @pytest.fixture(scope="session")
