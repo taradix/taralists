@@ -212,13 +212,10 @@ services:
       - mailman-core-data:/opt/mailman/:ro
     environment:
       SERVER_HOSTNAME: ${SERVER_HOSTNAME}
-      RELAYHOST: ${RELAYHOST:-taramail-postfix}
+      RELAYHOST: ${RELAYHOST:-}
       RELAYHOST_PORT: ${RELAYHOST_PORT:-25}
     networks:
       default:
-        aliases:
-          - taralists-postfix
-      taramail:
         aliases:
           - taralists-postfix
     restart: always
@@ -241,7 +238,6 @@ services:
 networks:
   default:
     driver: bridge
-  taramail:
 
 volumes:
   borgmatic-borg-cache:
