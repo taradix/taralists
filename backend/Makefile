@@ -33,4 +33,8 @@ test: $(VENV)
 	@echo "==> Testing Python code..."
 	@$(RUN) pytest
 
+# No coverage: the tests only exercise the compose services.
+.PHONY: coverage
+coverage:
+
 .DEFAULT_GOAL := test
