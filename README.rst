@@ -90,9 +90,3 @@ admin, still sign in at ``https://<SERVER_HOSTNAME>/accounts/login/``.
 
 Sign-ins link to existing accounts by email, so the provider must verify
 email addresses.
-
-
-Contributing
-------------
-
-See `how to contribute <https://github.com/taradix/.github/blob/main/docs/CONTRIBUTING.md>`_.
