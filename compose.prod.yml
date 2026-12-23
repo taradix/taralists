@@ -38,6 +38,8 @@ services:
       RELAYHOST: ${RELAYHOST:-taramail-postfix}
     networks:
       taramail:
+        # Fixed, since taramail trusts this address as a forwarding host
+        ipv4_address: 172.22.1.247
         aliases:
           - taralists-postfix
 
