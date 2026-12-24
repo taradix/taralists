@@ -1,9 +1,5 @@
 # Production overrides of compose.yml: the project, its fixed network, sign-in
 # through taramid, taramail's network and borgmatic's tararchive repositories.
-# The server's .env enables them for every docker compose command, make
-# deploy included:
-#
-#   COMPOSE_FILE=compose.yml:compose.prod.yml
 name: taralists
 
 services:
