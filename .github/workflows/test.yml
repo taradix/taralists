@@ -19,7 +19,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/setup-uv-env@4e0cb55a30eb972964d78d149ac739869f5886eb # v5
         with:
           extras: check
           working-directory: backend
@@ -44,10 +44,10 @@ jobs:
           submodules: true
 
       - name: Build images
-        uses: taradix/.github/actions/build-images@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/build-images@4e0cb55a30eb972964d78d149ac739869f5886eb # v5
 
       - name: Set up Python environment
-        uses: taradix/.github/actions/setup-uv-env@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/setup-uv-env@4e0cb55a30eb972964d78d149ac739869f5886eb # v5
         with:
           extras: test
           working-directory: backend
@@ -58,7 +58,7 @@ jobs:
 
       - name: Push images
         if: github.event_name == 'push'
-        uses: taradix/.github/actions/push-images@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+        uses: taradix/.github/actions/push-images@4e0cb55a30eb972964d78d149ac739869f5886eb # v5
 
   # Once every job passed on main, gives the candidates the commit SHA for
   # server-deploy. A failed job leaves them for a re-run, and cleanup-images
@@ -69,7 +69,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: taradix/.github/.github/workflows/promote-images.yml@84f071b1c6035bbf2b0e952fa9cd57401d1bb829 # v5
+    uses: taradix/.github/.github/workflows/promote-images.yml@4e0cb55a30eb972964d78d149ac739869f5886eb # v5
     with:
       from: ${{ github.sha }}-candidate
 
