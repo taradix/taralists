@@ -44,30 +44,30 @@ def test_mailman_web_http(mailman_web_service):
     assert status == 200
 
 
-def test_mailman_web_requires_auth(mailman_core_service, mailman_web_service, env_vars):
+def test_mailman_web_requires_auth(mailman_core_service, mailman_web_service, compose_env):
     """HyperKitty archiver API should reject requests without auth."""
-    status, _ = _hyperkitty_api(mailman_core_service, f"urls?mlist=test@{env_vars['SERVER_HOSTNAME']}")
+    status, _ = _hyperkitty_api(mailman_core_service, f"urls?mlist=test@{compose_env['SERVER_HOSTNAME']}")
     assert status == 401
 
 
-def test_mailman_web_urls(mailman_core_service, mailman_web_service, env_vars):
+def test_mailman_web_urls(mailman_core_service, mailman_web_service, compose_env):
     """HyperKitty should return an archive URL for a mailing list."""
     status, content = _hyperkitty_api(
         mailman_core_service,
-        f"urls?mlist=test@{env_vars['SERVER_HOSTNAME']}",
-        token=env_vars["HYPERKITTY_API_KEY"],
+        f"urls?mlist=test@{compose_env['SERVER_HOSTNAME']}",
+        token=compose_env["HYPERKITTY_API_KEY"],
     )
     assert status == 200
     assert "url" in json.loads(content)
 
 
-def test_mailman_web_archive(mailman_core_service, mailman_web_service, env_vars):
+def test_mailman_web_archive(mailman_core_service, mailman_web_service, compose_env):
     """HyperKitty should archive a message posted from mailman-core, as Mailman does."""
     msg = EmailMessage()
     msg["Subject"] = "Integration test"
-    msg["From"] = f"sender@{env_vars['SERVER_HOSTNAME']}"
-    msg["To"] = f"test@{env_vars['SERVER_HOSTNAME']}"
-    msg["Message-ID"] = f"<test-archive-001@{env_vars['SERVER_HOSTNAME']}>"
+    msg["From"] = f"sender@{compose_env['SERVER_HOSTNAME']}"
+    msg["To"] = f"test@{compose_env['SERVER_HOSTNAME']}"
+    msg["Message-ID"] = f"<test-archive-001@{compose_env['SERVER_HOSTNAME']}>"
     msg["Date"] = "Thu, 17 Apr 2026 00:00:00 +0000"
     msg.set_content("Integration test message body.")
 
@@ -75,10 +75,10 @@ def test_mailman_web_archive(mailman_core_service, mailman_web_service, env_vars
         mailman_core_service,
         "archive",
         "--form-string",
-        f"mlist=test@{env_vars['SERVER_HOSTNAME']}",
+        f"mlist=test@{compose_env['SERVER_HOSTNAME']}",
         "--form",
         "message=@-;filename=message.txt",
-        token=env_vars["HYPERKITTY_API_KEY"],
+        token=compose_env["HYPERKITTY_API_KEY"],
         stdin=msg.as_string(),
     )
     assert status == 200
@@ -149,23 +149,23 @@ def test_mailman_web_oidc_enabled_login_button(mailman_web_service):
     assert "img/login/oidc.png" not in output
 
 
-def test_mailman_web_admin_email_verified(mailman_web_service, env_vars):
+def test_mailman_web_admin_email_verified(mailman_web_service, compose_env):
     """The admin's email should be verified, so signing in by email keeps its password."""
     output = _django_shell(
         mailman_web_service,
         "from allauth.account.models import EmailAddress; "
-        f"print(EmailAddress.objects.get(email='{env_vars['MAILMAN_ADMIN_EMAIL']}').verified)",
+        f"print(EmailAddress.objects.get(email='{compose_env['MAILMAN_ADMIN_EMAIL']}').verified)",
     )
     assert output.strip() == "True"
 
 
-def test_mailman_web_oidc_frontchannel_logout(mailman_web_service, env_vars):
+def test_mailman_web_oidc_frontchannel_logout(mailman_web_service, compose_env):
     """The provider's logout page should sign out of the lists from a frame."""
     output = _django_shell(
         mailman_web_service,
         "from django.contrib.auth import get_user_model; from django.test import Client; "
         "client = Client(HTTP_HOST='taralists-mailman-web'); "
-        f"client.force_login(get_user_model().objects.get(username='{env_vars['MAILMAN_ADMIN_USER']}')); "
+        f"client.force_login(get_user_model().objects.get(username='{compose_env['MAILMAN_ADMIN_USER']}')); "
         "response = client.get('/accounts/sso/logout/?iss=x&sid=y'); "
         "print(response.status_code, response.has_header('X-Frame-Options'), '_auth_user_id' in client.session)",
         **_OIDC_ENV,
@@ -173,13 +173,13 @@ def test_mailman_web_oidc_frontchannel_logout(mailman_web_service, env_vars):
     assert output.strip() == "200 False False"
 
 
-def test_mailman_web_oidc_logout_redirect(mailman_web_service, env_vars):
+def test_mailman_web_oidc_logout_redirect(mailman_web_service, compose_env):
     """With OIDC_LOGOUT_URL, signing out of the lists should continue to the provider's logout."""
     output = _django_shell(
         mailman_web_service,
         "from django.contrib.auth import get_user_model; from django.test import Client; "
         "client = Client(HTTP_HOST='taralists-mailman-web'); "
-        f"client.force_login(get_user_model().objects.get(username='{env_vars['MAILMAN_ADMIN_USER']}')); "
+        f"client.force_login(get_user_model().objects.get(username='{compose_env['MAILMAN_ADMIN_USER']}')); "
         "response = client.post('/accounts/logout/'); "
         "print(response.status_code, response['Location'])",
         OIDC_LOGOUT_URL="https://id.test.local/logout",

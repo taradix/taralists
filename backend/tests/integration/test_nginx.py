@@ -19,19 +19,19 @@ def test_nginx_redirects_http_to_https(nginx_service):
     assert response.headers["location"] == f"https://{nginx_service.ip}/hyperkitty/"
 
 
-def test_nginx_proxies_mailman_web(nginx_client, env_vars):
+def test_nginx_proxies_mailman_web(nginx_client, compose_env):
     """The nginx service should proxy HyperKitty from mailman-web."""
-    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
 
     assert response.status == 200
     assert "text/html" in response.headers["content-type"]
 
 
-def test_nginx_frame_options(nginx_client, env_vars):
+def test_nginx_frame_options(nginx_client, compose_env):
     """Only the front-channel logout URL should be framed by other origins."""
     def frame_options(path):
-        nginx_client.request("GET", path, headers={"Host": env_vars["SERVER_HOSTNAME"]})
+        nginx_client.request("GET", path, headers={"Host": compose_env["SERVER_HOSTNAME"]})
         response = nginx_client.getresponse()
         response.read()
         return response.headers.get_all("X-Frame-Options") or []
@@ -40,13 +40,13 @@ def test_nginx_frame_options(nginx_client, env_vars):
     assert "SAMEORIGIN" not in frame_options("/accounts/sso/logout/")
 
 
-def test_nginx_proxy_protocol(nginx_service, env_vars):
+def test_nginx_proxy_protocol(nginx_service, compose_env):
     """The nginx service should serve HTTPS behind a PROXY protocol header on port 8443."""
     context = ssl._create_unverified_context()  # noqa: S323
     with socket.create_connection((nginx_service.ip, 8443), timeout=5) as sock:
         sock.sendall(b"PROXY TCP4 203.0.113.7 192.0.2.1 50000 8443\r\n")
         with context.wrap_socket(sock) as tls:
-            tls.sendall(f"GET /hyperkitty/ HTTP/1.1\r\nHost: {env_vars['SERVER_HOSTNAME']}\r\nConnection: close\r\n\r\n".encode())
+            tls.sendall(f"GET /hyperkitty/ HTTP/1.1\r\nHost: {compose_env['SERVER_HOSTNAME']}\r\nConnection: close\r\n\r\n".encode())
             assert tls.recv(1024).startswith(b"HTTP/1.1 200")
 
 
@@ -60,9 +60,9 @@ def test_nginx_status(nginx_service):
     assert b"Active connections" in response.read()
 
 
-def test_nginx_sets_hsts_with_preload(nginx_client, env_vars):
+def test_nginx_sets_hsts_with_preload(nginx_client, compose_env):
     """The nginx service should send a preload-eligible HSTS header."""
-    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
     response.read()
 
@@ -72,18 +72,18 @@ def test_nginx_sets_hsts_with_preload(nginx_client, env_vars):
     )
 
 
-def test_nginx_sets_csp_subset(nginx_client, env_vars):
+def test_nginx_sets_csp_subset(nginx_client, compose_env):
     """The nginx service should send the non-breaking CSP subset."""
-    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
     response.read()
 
     assert "frame-ancestors 'self'" in response.headers["content-security-policy"]
 
 
-def test_nginx_omits_deprecated_xss_protection(nginx_client, env_vars):
+def test_nginx_omits_deprecated_xss_protection(nginx_client, compose_env):
     """The nginx service should not send the deprecated X-XSS-Protection header."""
-    nginx_client.request("GET", "/hyperkitty/", headers={"Host": env_vars["SERVER_HOSTNAME"]})
+    nginx_client.request("GET", "/hyperkitty/", headers={"Host": compose_env["SERVER_HOSTNAME"]})
     response = nginx_client.getresponse()
     response.read()
 
