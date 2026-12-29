@@ -13,33 +13,33 @@ def borgmatic(service, *args):
     return docker.exec_(service.name).with_command("borgmatic", *args).execute()
 
 
-def query(service, env_vars, sql):
+def query(service, compose_env, sql):
     """Run SQL on the mailman database from the service, as DBUSER."""
     command = (
         psql
         .with_host("taralists-database")
-        .with_username(env_vars["DBUSER"])
-        .with_dbname(env_vars["DBNAME"])
+        .with_username(compose_env["DBUSER"])
+        .with_dbname(compose_env["DBNAME"])
         .with_command(sql)
         .with_optionals("--tuples-only", "--no-align", "--set=ON_ERROR_STOP=1")
     )
-    return docker.exec_(service.name).with_env("PGPASSWORD", env_vars["DBPASS"]).with_command(*command).execute()
+    return docker.exec_(service.name).with_env("PGPASSWORD", compose_env["DBPASS"]).with_command(*command).execute()
 
 
-def test_borgmatic_restore_database(borgmatic_service, env_vars):
+def test_borgmatic_restore_database(borgmatic_service, compose_env):
     """Restoring the latest archive should bring back a deleted row."""
     query(
         borgmatic_service,
-        env_vars,
+        compose_env,
         "DROP TABLE IF EXISTS borgmatic_test; CREATE TABLE borgmatic_test AS SELECT md5(random()::text) AS value",
     )
-    value = query(borgmatic_service, env_vars, "SELECT value FROM borgmatic_test").strip()
+    value = query(borgmatic_service, compose_env, "SELECT value FROM borgmatic_test").strip()
     borgmatic(borgmatic_service, "create")
-    query(borgmatic_service, env_vars, "DELETE FROM borgmatic_test")
+    query(borgmatic_service, compose_env, "DELETE FROM borgmatic_test")
 
     borgmatic(borgmatic_service, "restore", "--archive", "latest")
 
-    assert query(borgmatic_service, env_vars, "SELECT value FROM borgmatic_test").strip() == value
+    assert query(borgmatic_service, compose_env, "SELECT value FROM borgmatic_test").strip() == value
 
 
 @pytest.fixture(scope="module")
@@ -49,9 +49,9 @@ def archived_paths(borgmatic_service):
     return borgmatic(borgmatic_service, "list", "--archive", "latest", "--format", "{path}{NL}").splitlines()
 
 
-def test_borgmatic_archives_database(archived_paths, env_vars):
+def test_borgmatic_archives_database(archived_paths, compose_env):
     """The latest archive should contain the dump of the mailman database."""
-    assert any(p.endswith(f"/postgresql_databases/taralists-database/{env_vars['DBNAME']}") for p in archived_paths)
+    assert any(p.endswith(f"/postgresql_databases/taralists-database/{compose_env['DBNAME']}") for p in archived_paths)
 
 
 def test_borgmatic_archives_mailman_core(archived_paths):

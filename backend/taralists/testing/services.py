@@ -1,18 +1,15 @@
 """Service fixtures."""
 
-import os
 import re
 import ssl
-from functools import partial
 from http.client import HTTPSConnection
 
 import pytest
-from pytest_xdocker.compose import ComposeServer, PullPolicy
 from pytest_xdocker.docker import docker
 
 
 @pytest.fixture(scope="session")
-def env_vars(compose_project_name):
+def compose_env(compose_project_name):
     """Environment variables for the services.
 
     Static because they are persisted in volumes, e.g. database-vol-1.
@@ -35,34 +32,6 @@ def env_vars(compose_project_name):
         "CERT_SELF_SIGNED": "1",
         "CERT_RELOAD_INTERVAL": "1",
     }
-
-
-@pytest.fixture(scope="session")
-def env_file(env_vars, request):
-    """Environment file containing `env_vars`.
-
-    Cached for troubleshooting purposes.
-    """
-    env_file = request.config.cache.makedir("taralists") / "env"
-    with env_file.open("w") as f:
-        for k, v in env_vars.items():
-            f.write(f"{k}={v}\n")
-
-    return env_file
-
-
-@pytest.fixture(scope="session")
-def compose_server(env_file, process, request):
-    """Compose server built from source, or for the prebuilt images tagged IMAGE_TAG."""
-    image_tag = os.environ.get("IMAGE_TAG")
-    return partial(
-        ComposeServer,
-        env_file=env_file,
-        compose_files=[request.config.rootpath.parent / "compose.yml"],
-        build=not image_tag,
-        pull=PullPolicy.MISSING if image_tag else None,
-        process=process,
-    )
 
 
 @pytest.fixture(scope="session")
@@ -100,9 +69,9 @@ def mailman_core_service(compose_server):
 
 
 @pytest.fixture(scope="session")
-def mailman_web_service(compose_server, mailman_core_service, env_vars):
+def mailman_web_service(compose_server, mailman_core_service, compose_env):
     """Mailman-web service fixture."""
-    server = compose_server(f"Domain {re.escape(env_vars['SERVER_HOSTNAME'])}")
+    server = compose_server(f"Domain {re.escape(compose_env['SERVER_HOSTNAME'])}")
     with server.run("mailman-web") as service:
         yield service
 
