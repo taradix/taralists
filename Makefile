@@ -1,5 +1,5 @@
 ENV := .env
-SUBDIRS := backend
+SUBDIRS := backend prometheus
 TARGETS := setup check test coverage
 
 -include $(ENV)
