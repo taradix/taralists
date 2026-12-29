@@ -177,6 +177,11 @@ services:
         aliases:
           - taralists-nginx
     restart: always
+    healthcheck:
+      test: [ "CMD", "wget", "--spider", "-q", "http://127.0.0.1:8080/nginx_status" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
 
   nginx-exporter:
     image: nginx/nginx-prometheus-exporter:1.5.5
@@ -208,6 +213,11 @@ services:
         aliases:
           - taralists-postfix
     restart: always
+    healthcheck:
+      test: [ "CMD", "postfix", "status" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
 
   prometheus:
     image: prom/prometheus:v3.17.0
