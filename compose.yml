@@ -7,7 +7,7 @@ include:
   - path: ./taracert/compose.yml
 services:
   blackbox-exporter:
-    image: prom/blackbox-exporter:v0.30.0
+    image: prom/blackbox-exporter:v0.30.0@sha256:a4b19cef2800d1ab47dd77f7feb9cd9295d45419b0354339f45c912358b5286e
     volumes:
       - ./blackbox_exporter/config.yml:/etc/blackbox_exporter/config.yml:ro
     networks:
@@ -45,7 +45,7 @@ services:
     restart: "no"
 
   database:
-    image: postgres:19-alpine
+    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     volumes:
       - mailman-database-data:/var/lib/postgresql
     secrets:
@@ -67,7 +67,7 @@ services:
       retries: 5
 
   database-exporter:
-    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.21.1@sha256:a88794758ad461c75f3825b51cde4bde730bdff04b3b24d00efe14217e41f615
     depends_on:
       database:
         condition: service_healthy
@@ -155,7 +155,7 @@ services:
       retries: 5
 
   nginx:
-    image: nginx:1.31.11-alpine
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     depends_on:
       certbot:
         condition: service_healthy
@@ -179,7 +179,7 @@ services:
     restart: always
 
   nginx-exporter:
-    image: nginx/nginx-prometheus-exporter:1.5.5
+    image: nginx/nginx-prometheus-exporter:1.5.5@sha256:11200f6b6b38eafa02976ef5b9685ed55e295c4352aa023e404614d37ffb6f90
     depends_on:
       nginx:
         condition: service_started
@@ -210,7 +210,7 @@ services:
     restart: always
 
   prometheus:
-    image: prom/prometheus:v3.17.0
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/rules:/etc/prometheus/rules:ro
