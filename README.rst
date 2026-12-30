@@ -51,11 +51,8 @@ start mailman again:
 .. code-block:: text
 
     docker compose stop postfix mailman-web mailman-core
-    docker compose exec borgmatic borgmatic restore --archive latest
-    docker compose run --rm --no-deps \
-        --volume mailman-core-data:/backup/mailman-core \
-        --entrypoint borgmatic borgmatic \
-        extract --archive latest --path backup/mailman-core --destination /
+    docker compose exec borgmatic borgmatic restore --repository volume --archive latest
+    docker compose exec borgmatic borgmatic extract --repository volume --archive latest --path backup/mailman-core --destination /
     docker compose start mailman-core mailman-web postfix
 
 OpenID Connect sign-in
