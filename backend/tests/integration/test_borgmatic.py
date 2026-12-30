@@ -26,6 +26,11 @@ def query(service, compose_env, sql):
     return docker.exec_(service.name).with_env("PGPASSWORD", compose_env["DBPASS"]).with_command(*command).execute()
 
 
+def shell(service, command):
+    """Run a shell command in the service."""
+    return docker.exec_(service.name).with_command("sh", "-c", command).execute()
+
+
 def test_borgmatic_restore_database(borgmatic_service, compose_env):
     """Restoring the latest archive should bring back a deleted row."""
     query(
@@ -37,9 +42,20 @@ def test_borgmatic_restore_database(borgmatic_service, compose_env):
     borgmatic(borgmatic_service, "create")
     query(borgmatic_service, compose_env, "DELETE FROM borgmatic_test")
 
-    borgmatic(borgmatic_service, "restore", "--archive", "latest")
+    borgmatic(borgmatic_service, "restore", "--repository", "volume", "--archive", "latest")
 
     assert query(borgmatic_service, compose_env, "SELECT value FROM borgmatic_test").strip() == value
+
+
+def test_borgmatic_restore_mailman_core(borgmatic_service):
+    """Extracting the latest archive, like the README's restore, should bring back a deleted mailman-core file."""
+    shell(borgmatic_service, "echo content > /backup/mailman-core/restore-test")
+    borgmatic(borgmatic_service, "create")
+    shell(borgmatic_service, "rm /backup/mailman-core/restore-test")
+
+    borgmatic(borgmatic_service, "extract", "--repository", "volume", "--archive", "latest", "--path", "backup/mailman-core", "--destination", "/")
+
+    assert shell(borgmatic_service, "cat /backup/mailman-core/restore-test") == "content\n"
 
 
 @pytest.fixture(scope="module")

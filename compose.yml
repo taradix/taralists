@@ -30,7 +30,7 @@ services:
         condition: service_healthy
     volumes:
       - ./borgmatic/config.yaml:/etc/borgmatic/config.yaml:ro
-      - mailman-core-data:/backup/mailman-core:ro
+      - mailman-core-data:/backup/mailman-core
       - borgmatic-repository:/repository
       - borgmatic-borg-config:/root/.config/borg
       - borgmatic-borg-cache:/root/.cache/borg
