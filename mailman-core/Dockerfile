@@ -2,6 +2,8 @@ FROM maxking/mailman-core:0.5@sha256:cb8e412bb18d74480f996da68f46e92473b6103995e
 # Links the ghcr package to the repository.
 LABEL org.opencontainers.image.source=https://github.com/taradix/taralists
 
+RUN apk upgrade --no-cache
+
 COPY mailman-provision.sh /usr/local/bin/
 COPY postmap /usr/sbin/
 
