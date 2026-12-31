@@ -35,3 +35,19 @@ def test_mailman_core_rest_api(mailman_core_service, compose_env):
 
     result = retry(get_api).catching(urllib.error.URLError)
     assert "api_version" in result
+
+
+def test_mailman_core_site_owner(mailman_core_service, compose_env):
+    """Mailman-core should own its site as mailman at the server's hostname."""
+    creds = b64encode(f"restadmin:{compose_env['MAILMAN_REST_PASSWORD']}".encode()).decode()
+
+    def get_config():
+        req = urllib.request.Request(
+            f"http://{mailman_core_service.ip}:8001/3.1/system/configuration/mailman",
+            headers={"Authorization": f"Basic {creds}"},
+        )
+        with urllib.request.urlopen(req) as resp:
+            return json.loads(resp.read())
+
+    config = retry(get_config).catching(urllib.error.URLError)
+    assert config["site_owner"] == f"mailman@{compose_env['SERVER_HOSTNAME']}"

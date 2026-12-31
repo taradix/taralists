@@ -12,5 +12,10 @@ COPY postmap /usr/sbin/
 RUN sed -i \
         -e 's|psql -P pager=off $DATABASE_URL -c .\\l.|pg_isready -d $DATABASE_URL|' \
         -e 's|/opt/mailman/mailman-extra.cfg|/etc/mailman/mailman-extra.cfg|g' \
-        -e 's|exec \$@|/usr/local/bin/mailman-provision.sh\nexec $@|' \
-        /usr/local/bin/docker-entrypoint.sh
+        -e 's|^if \[\[ ! -v MAILMAN_REST_PASSWORD \]\]; then$|if [[ -z ${MAILMAN_REST_PASSWORD-} ]]; then|' \
+        -e "s|export MAILMAN_REST_PASSWORD='restpass'|: \"\${MAILMAN_REST_PASSWORD:?}\"|" \
+        -e 's|^exec su-exec mailman "\$@"$|/usr/local/bin/mailman-provision.sh\n&|' \
+        /usr/local/bin/docker-entrypoint.sh \
+    && grep -qx 'if \[\[ -z ${MAILMAN_REST_PASSWORD-} \]\]; then' /usr/local/bin/docker-entrypoint.sh \
+    && grep -q 'MAILMAN_REST_PASSWORD:?' /usr/local/bin/docker-entrypoint.sh \
+    && grep -qx /usr/local/bin/mailman-provision.sh /usr/local/bin/docker-entrypoint.sh
