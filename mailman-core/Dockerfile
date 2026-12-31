@@ -2,7 +2,9 @@ FROM maxking/mailman-core:rolling@sha256:5928461297a75ea07a280d8a34d0bb4f32d35b2
 # Links the ghcr package to the repository.
 LABEL org.opencontainers.image.source=https://github.com/taradix/taralists
 
-RUN apk upgrade --no-cache
+RUN apk upgrade --no-cache \
+    && pip install --no-cache-dir --break-system-packages 'certifi>=2026.10.18' 'dnspython>=2.9.2' \
+    && pip uninstall -y --break-system-packages pip
 
 COPY mailman-provision.sh /usr/local/bin/
 COPY postmap /usr/sbin/
