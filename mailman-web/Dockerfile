@@ -1,4 +1,4 @@
-FROM maxking/mailman-web:0.5@sha256:014726db85586fb53541f66f6ce964bf07e939791cfd5ffc796cd6d243696a18
+FROM maxking/mailman-web:rolling@sha256:51e649407244da57e62f04426254f47a7aeeca48c9e176dabd9990c6af34eaa7
 # Links the ghcr package to the repository.
 LABEL org.opencontainers.image.source=https://github.com/taradix/taralists
 
