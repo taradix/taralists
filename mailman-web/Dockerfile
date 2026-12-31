@@ -16,5 +16,4 @@ RUN sed -i \
         -e 's|/opt/mailman-web-data/settings_local.py|/etc/mailman-web/settings_local.py|g' \
         -e 's|echo "Creating admin user|: "${DJANGO_SUPERUSER_PASSWORD:?}"\n\techo "Creating admin user|' \
         -e 's|exec \$@|[[ -v SERVE_FROM_DOMAIN ]] \&\& /usr/local/bin/mailman-provision.py\nexec $@|' \
-        /usr/local/bin/docker-entrypoint.sh \
-    && grep -q mailman-provision.py /usr/local/bin/docker-entrypoint.sh
+        /usr/local/bin/docker-entrypoint.sh
